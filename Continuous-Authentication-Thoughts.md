@@ -22,7 +22,13 @@ SDKs can submit arbitrary information during authentication. This information co
 1. SDK submits OS=Windows. This allows the identity to use a Windows specific service.
 1. SDK submits MyAppVersion=2.09. This prevents the identity from using a specific service which requires MyAppVersion > 3.05
 
-### Implementation considerations
+### SDK Data Validation
+We can't guarantee that the values submitted by an SDK client are correct. We *can* provide a way for them to be signed and do signature checking. It's up to the client to bootstrap trust on the client. 
+
+### SDK Continuous Auth
+The SDK could either poll for changes to the embedding application, or have an API to call when changes are detected. The SDK itself could be triggered to poll by the controller or could handle that autonomously.
+
+### Controller Implementation considerations
 How to translate rules into policy is also tricky. If rules changed role attributes, that could potentially be slow to process. Also, we would need to track which role attributes came from rules and which didn't so we could clean them up when rules evaluations changes. Finally, if someone were creating multiple concurrent sessions with the same identity, they could end up with inconsistent data.
 
 However, if we creating a temporary mapping on top of the existing policy system, that could also be confusing. Filtering or mutating lists of services or edge routers would be easy to get wrong.
@@ -45,6 +51,8 @@ A Ziti admin might want to integrate with ID/Authorization/Authentication provid
 
 ### Push to Ziti
 If the auth provider has a feed of events, we could use the feed to add/remove users as well as sync role attributes with some system of record. This would existing Ziti APIs and shouldn't require any additional development to support.
+
+If we have a rules engine, we could also have an API for generating events to feed the rules engine.
 
 ### Time Of Use Synchronization
 Ziti administrators may want to add hooks which will allow checks at specific points of use. For example, when authenticating, checking that a corresponding records exists in some external system. When using a service or edge router, checking that the pair in some external resource. 

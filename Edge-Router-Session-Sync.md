@@ -31,6 +31,7 @@ There are some caveats.
 
 During normal operation, there should be no noticeable difference in how the Ziti Edge systems act.
 
-During a controller outage
+During a controller outage:
 * until all `Session Sync Message`s are handled, re-connecting Edge clients will see a noticeable delay when connecting to an Edge Router "in recovery" as `Session Check Messages` are used to validate individual incoming connections
 * Edge SDK's will encounter scenarios where their connections can be rejected when they are perfectly legal per the policy's defined.
+* Edge Routers will have to maintain a list of "dirty" or "unverified" sessions. Those sessions will have to be verified by the controller before the Edge Router times them out.

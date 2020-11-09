@@ -2,7 +2,7 @@
 
 When the Ziti Edge system has a scenario where many Edge Routers need to reconnect at the same time, there is an incredible amount of strain put on the controller as it re-establishes connections. This scenario can be encountered due to network connectivity issues, controller restarts, or automation that starts many Edge Routers at the same time.
 
-The following list enumerates the following items that occur when an Edge Router connects to an Edge enabled Controller:
+The following list enumerates items that occur when an Edge Router connects to an Edge enabled Controller:
 
 1. The Edge Router establishes a control plane connection to the Controller
 2. The Controller verifies the identity of the connection for Fabric control messaging

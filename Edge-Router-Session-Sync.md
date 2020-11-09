@@ -26,6 +26,7 @@ There are some caveats.
 * The controller may, and will, under heavy load, ignore any `Session Sync Message`. Any message outstanding for longer than 2 seconds will be ignored by both the Edge Router and Controller. As such, Session Syn Messages are considered the lowest priority in the system.
 * A higher priority `Session Check Message` must be introduced in scenarios where Edge Routers are handling an incoming connection for an API Session or Session it is not aware of. These messages should be handled as quickly as reasonably possible.
 * `Session Check Message`s may be abused. Each Edge Router must not allow a session check on the same id to be performed faster than once every second. In addition, a configurable maximum number of outstanding `Session Check Message`s should be enforced. Clients attempting to connect where a `Session Check Message` is required may be ignored and experience a peer connection reset if the Edge Router is past its configurable maximum outstanding checks.
+* Edge Routers will have to maintain a list of "dirty" or "unverified" sessions after reconnecting to a controller. Those sessions will have to be verified by the controller before the Edge Router times them out.
 
 # Impact
 
@@ -34,4 +35,4 @@ During normal operation, there should be no noticeable difference in how the Zit
 During a controller outage:
 * until all `Session Sync Message`s are handled, re-connecting Edge clients will see a noticeable delay when connecting to an Edge Router "in recovery" as `Session Check Messages` are used to validate individual incoming connections
 * Edge SDK's will encounter scenarios where their connections can be rejected when they are perfectly legal per the policy's defined.
-* Edge Routers will have to maintain a list of "dirty" or "unverified" sessions after reconnecting to a controller. Those sessions will have to be verified by the controller before the Edge Router times them out.
+

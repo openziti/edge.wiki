@@ -6,9 +6,9 @@ The following list enumerates the following items that occur when an Edge Router
 
 1. The Edge Router establishes a control plane connection to the Controller
 2. The Controller verifies the identity of the connection for Fabric control messaging
-3. The Controller being to synchronize and update routing tables between the new router and existing routers
+3. The Controller beings to synchronize and update routing tables between the new router and existing routers
 3. The Controller verifies the Router for Edge Router status
-4. The Controller being to stream all API Sessions and Sessions that are valid connections to that Edge Router
+4. The Controller beings to stream all API Sessions and Sessions that are valid connections to that Edge Router
 
 This article proposes a way to lessen the Controller's strain by altering how item 4 from above operates. Item 4 specifically attempts to stream ALL API Sessions and Sessions. This may be tens of thousands of items on a large system - taking considerable time to send. It is also dubious how many of those sessions are immediately necessary as zero or more Edge connections maybe be present. In an outage scenario, any existing Edge clients have most likely reconnected to another Edge Router. In non-redundant deployments, they may continue attempting to connect to a single Edge Router.
 

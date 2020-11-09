@@ -25,7 +25,7 @@ There are some caveats.
 
 * The controller may, and will under heavy load, ignore any Session Sync Message. Any message outstanding for longer than 2 seconds will be ignored by both the Edge Router and Controller. As such, Session Syn Messages are considered the lowest priority in the system.
 * A higher priority `Session Check Message` must be introduced in scenarios where Edge Routers are handling an incoming connection for an API Session or Session it is not aware of. These messages should be handled as quickly as reasonably possible.
-* Session Check Messages may be abused. Each Edge Router must not allow a session check on the same id to be performed faster than once every second.
+* Session Check Messages may be abused. Each Edge Router must not allow a session check on the same id to be performed faster than once every second. In addition, a configurable maximum number of outstanding `Session Check Messages` should be enforced. Clients attempting to connect where a `Session Check Message` is required may be ignored and experience a peer connection reset.
 
 # Impact
 

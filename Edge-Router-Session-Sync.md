@@ -1,0 +1,34 @@
+# Problem
+
+When the Ziti Edge system has a scenario where many Edge Routers need to reconnect at the same time, there is an incredible amount of strain put on the controller as it re-establishes connections. This scenario can be encountered due to network connectivity issues, controller restarts, or automation that starts many Edge Routers at the same time.
+
+The following list enumerates the following items that occur when an Edge Router connects to an Edge enabled Controller:
+
+1. The Edge Router establishes a control plane connection to the Controller
+2. The Controller verifies the identity of the connection for Fabric control messaging
+3. The Controller being to synchronize and update routing tables between the new router and existing routers
+3. The Controller verifies the Router for Edge Router status
+4. The Controller being to stream all API Sessions and Sessions that are valid connections to that Edge Router
+
+This article proposes a way to lessen the Controller's strain by altering how item 4 from above operates. Item 4 specifically attempts to stream ALL API Sessions and Sessions. This may be tens of thousands of items on a large system - taking considerable time to send. It is also dubious how many of those sessions are immediately necessary as zero or more Edge connections maybe be present. In an outage scenario, any existing Edge clients have most likely reconnected to another Edge Router. In non-redundant deployments, they may continue attempting to connect to a single Edge Router.
+
+# Proposed Solution
+
+* On Edge Router to Controller connection, the Controller attempts to send 0 API Sessions and Sessions. 
+* On connection, each Edge Router will choose a random delay of between 3-30 seconds on which it will begin requesting any outstanding API sessions by sending the newest `CreatedAt` (DateTime) value it has seen or `null.` For this document, the request will be called a  `Session Sync Message`.
+* The controller will respond with a configurable number of API Sessions and their related Sessions. The configuration will be a controller-level value.
+* The Edge Router will receive the list and note the new newest `CreatedAt` value.
+* The Edge Router will choose a new time out, up to 30s, randomly.
+* The above items will continue till the controller responds with 0 new API sessions. At this point, the Edge Router will consider itself 'synchronized' and will receive regular delta updates.
+
+There are some caveats. 
+
+* The controller may, and will under heavy load, ignore any Session Sync Message. Any message outstanding for longer than 2 seconds will be ignored by both the Edge Router and Controller. As such, Session Syn Messages are considered the lowest priority in the system.
+* A higher priority `Session Check Message` must be introduced in scenarios where Edge Routers are handling an incoming connection for an API Session or Session it is not aware of. These messages should be handled as quickly as reasonably possible.
+* Session Check Messages may be abused. Each Edge Router must not allow a session check on the same id to be performed faster than once every second.
+
+# Impact
+
+During normal operation, there should be no noticeable difference in how the Ziti Edge systems act.
+
+During a controller outage, until all Session Sync Messages are handled, re-connecting Edge clients will see a noticeable delay as `Session Check Messages` are used to validate individual incoming connections

@@ -37,3 +37,12 @@ During a controller outage:
 * until all `Session Sync Message`s are handled, re-connecting Edge clients will see a noticeable delay when connecting to an Edge Router "in recovery" as `Session Check Message`s are used to validate individual incoming connections
 * Edge SDK's will encounter scenarios where their connections can be rejected when they are perfectly legal per the policy's defined.
 
+# Discussion Output
+
+- if the edge router rejects an SDK connection: send a message notifying the SDK that the edge router is in a degraded/resync state
+- need to have a configuration for how long a session is allowed to remain connected to the Edge Router when it lost connection to the controller
+- a pluggable strategy for session sync'ing / controller defense
+  - strategy in the controller to defend itself
+  - strategy in the edge router to sync
+- rate limit control channel from edge router and from SDK
+  - report on sending bad requests (SDK or ER)
